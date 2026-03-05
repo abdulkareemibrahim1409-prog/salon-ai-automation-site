@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CYBERBOY BOT — Trainable (Auto-learning)</title>
+<style>
+  :root{
+    --bg:#0a0a1a; --neon:#00ffff; --accent:#ff0099; --muted:#94a3b8;
+    --card:#0f1724;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, Poppins, system-ui, sans-serif;background:linear-gradient(180deg,#04040a 0%, var(--bg) 100%);color:#e6f6f6;}
+  .app {
+    width:100%; max-width:980px; margin:16px auto; padding:18px; display:grid;
+    grid-template-columns: 1fr 340px; gap:18px; align-items:start;
+  }
+  header{grid-column:1/-1; display:flex;justify-content:space-between;align-items:center}
+  h1{margin:0;color:var(--neon);text-shadow:0 0 12px #00ffff66;font-weight:700}
+  .sub{color:var(--muted);font-size:13px}
+  /* chat panel */
+  .chat {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(0,255,255,0.08); border-radius:12px; padding:12px; height:72vh; display:flex; flex-direction:column;
+    box-shadow:0 8px 30px rgba(0,255,255,0.04);
+  }
+  #chatbox{flex:1; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-right:6px}
+  .msg{max-width:78%; padding:10px 12px; border-radius:10px; word-break:break-word; box-shadow:0 6px 20px rgba(0,0,0,0.4)}
+  .user{ margin-left:auto; background:#1643f1; color:white; text-align:right; border-bottom-right-radius:2px;}
+  .bot{ margin-right:auto; background:var(--card); color:#e6f6f6; border:1px solid rgba(0,255,255,0.06);}
+  .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:6px}
+  .time{color:var(--muted); font-size:11px}
+
+  /* input area */
+  .controls{display:flex; gap:8px; margin-top:12px; align-items:center}
+  input[type="text"]{flex:1;padding:10px;border-radius:10px;border:none;background:#0b1220;color:#e6f6f6;outline:none}
+  button{background:var(--neon);border:none;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:#001}
+  button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+  #micBtn{background:var(--accent); color:#fff}
+
+  /* right column (memory & controls) */
+  .panel {background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005)); border-radius:12px; padding:12px; height:72vh; overflow:auto; border:1px solid rgba(255,0,153,0.04)}
+  .panel h3{margin-top:0;color:var(--neon)}
+  .mem-item{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;margin-bottom:8px;font-size:13px}
+  .mem-key{font-weight:700;color:#cceff3}
+  .small{font-size:12px;color:var(--muted)}
+
+  /* typing indicator */
+  .typing{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--neon);animation:blink 1s infinite}
+  .dot:nth-child(2){animation-delay:.2s}
+  .dot:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:0.15}50%{opacity:1}}
+
+  /* small responsive */
+  @media (max-width:880px){
+    .app{grid-template-columns:1fr; padding:10px}
+    .panel{height:46vh}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>CYBERBOY BOT</h1>
+        <div class="sub">Auto-learning mode — say anything that looks like a fact and I'll remember it.</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">Voice input & output • Local-only memory</div>
+      </div>
+    </header>
+
+    <!-- CHAT -->
+    <section class="chat" aria-label="Chat area">
+      <div id="chatbox" role="log" aria-live="polite"></div>
+
+      <div id="typing" style="display:none" class="typing" aria-hidden="true">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="small">CYBERBOY is typing…</div>
+      </div>
+
+      <div class="controls" style="margin-top:12px">
+        <input id="userInput" type="text" placeholder="Type or press 🎤 to speak (Enter to send)" aria-label="Message input" />
+        <button id="sendBtn">Send</button>
+        <button id="micBtn" title="Voice input">🎤</button>
+        <button id="ttsToggle" class="secondary" title="Toggle voice reply">🔊 Speak: ON</button>
+      </div>
+    </section>
+
+    <!-- MEMORY + CONTROLS -->
+    <aside class="panel" aria-label="Memory & controls">
+      <h3>Memory (facts & items)</h3>
+      <div class="small">I automatically extract simple facts (heuristic). You can export, edit or clear memory below.</div>
+
+      <div style="margin-top:12px;">
+        <button id="exportBtn">Export memory (JSON)</button>
+        <button id="clearMemBtn" class="secondary">Clear memory</button>
+      </div>
+
+      <hr style="border:none;height:8px" />
+
+      <div id="memoryList"></div>
+
+      <hr style="border:none;height:8px" />
+      <h3>Conversation Controls</h3>
+      <div class="small">Chat history persists locally.</div>
+      <div style="margin-top:8px">
+        <button id="exportConv">Export chat</button>
+        <button id="clearConv" class="secondary">Clear chat</button>
+      </div>
+
+      <hr style="border:none;height:8px" />
+      <div class="small" style="margin-top:6px;color:var(--muted)">
+        Tip: Say "My name is ___" or "I live in Lagos" and the bot will store that as a fact it can later use to answer you.
+      </div>
+    </aside>
+  </div>
+
+<script>
+/* ---------------------------
+  Storage & Data structures
+   - memory: array of fact objects {id,subject,predicate,raw, when}
+   - conv: array of messages {who:'user'|'bot',text,ts}
+----------------------------*/
+const STORAGE_KEYS = {MEM:'cyber_mem_v1', CONV:'cyber_conv_v1', SETTINGS:'cyber_set_v1'};
+
+let memory = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEM) || "[]");
+let conv = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONV) || "[]");
+let settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{"tts":true}');
+
+const chatbox = document.getElementById('chatbox');
+const typingEl = document.getElementById('typing');
+const memoryList = document.getElementById('memoryList');
+const userInput = document.getElementById('userInput');
+
+/* ---------------------------
+  Utilities
+----------------------------*/
+function nowISO(){ return new Date().toISOString(); }
+function formatTime(iso){
+  const d = new Date(iso);
+  return d.toLocaleString(); // local format
+}
+function uid(prefix='id'){ return prefix + '_' + Math.random().toString(36).slice(2,10); }
+
+function persist(){
+  localStorage.setItem(STORAGE_KEYS.MEM, JSON.stringify(memory));
+  localStorage.setItem(STORAGE_KEYS.CONV, JSON.stringify(conv));
+  localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+}
+
+/* ---------------------------
+  Render functions
+----------------------------*/
+function renderChat(){
+  chatbox.innerHTML = '';
+  conv.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'msg ' + (m.who==='user' ? 'user' : 'bot');
+    el.innerHTML = `<div>${escapeHtml(m.text)}</div>
+                    <div class="meta"><span class="time">${formatTime(m.ts)}</span></div>`;
+    chatbox.appendChild(el);
+  });
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function renderMemory(){
+  memoryList.innerHTML = '';
+  if(memory.length === 0){
+    memoryList.innerHTML = '<div class="small" style="margin-top:8px">No facts stored yet.</div>';
+    return;
+  }
+  memory.slice().reverse().forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'mem-item';
+    el.innerHTML = `<div class="mem-key">${escapeHtml(f.subject)}</div>
+                    <div class="small">${escapeHtml(f.predicate)}</div>
+                    <div class="small" style="margin-top:6px">${escapeHtml(f.raw)} — <span class="time">${formatTime(f.when)}</span></div>
+                    <div style="margin-top:8px"><button data-id="${f.id}" class="delMem secondary">Delete</button></div>`;
+    memoryList.appendChild(el);
+  });
+
+  // delete handlers
+  document.querySelectorAll('.delMem').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id;
+      memory = memory.filter(m=>m.id!==id);
+      persist(); renderMemory();
+    };
+  });
+}
+
+/* ---------------------------
+  Minimal HTML escape
+----------------------------*/
+function escapeHtml(s){
+  return (''+s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------------------------
+  Add message to conversation
+----------------------------*/
+function addMessage(who, text, opts={}){
+  const m = {who, text, ts: opts.ts || nowISO()};
+  conv.push(m);
+  persist();
+  renderChat();
+}
+
+/* ---------------------------
+  Typing animation helpers
+----------------------------*/
+function showTyping(on=true){
+  typingEl.style.display = on ? 'flex' : 'none';
+}
+
+/* ---------------------------
+  Fact extraction (Auto-learning)
+  Heuristic approach:
+    - Split message into clauses by .,; or ' and '
+    - If clause contains patterns (" is ", " are ", " my ", " i am ", " i'm ", " likes ", " like ", "was born", "born in", "lives in")
+    - Try to extract subject/predicate
+    - Save as fact object {id, subject, predicate, raw, when}
+----------------------------*/
+function extractFactsFromText(text){
+  const clauses = text.split(/[\.\?\!;]\s*| and /i).map(s=>s.trim()).filter(Boolean);
+  const facts = [];
+
+  clauses.forEach(clause => {
+    const lc = clause.toLowerCase();
+
+    // patterns to detect "my X is Y" / "i am X"
+    if(/\bmy\b/.test(lc) && /\bis\b/.test(lc)){
+      // e.g., "my name is Ibrahim"
+      const m = clause.match(/\bmy\s+([a-zA-Z0-9_ ]+?)\s+is\s+(.+)/i);
+      if(m){
+        facts.push({subject: m[1].trim(), predicate: m[2].trim(), raw: clause});
+        return;
+      }
+    }
+
+    // "i am" / "i'm"
+    if(/\bi am\b/.test(lc) || /\bi'm\b/.test(lc) || /\bi’m\b/.test(lc)){
+      const m = clause.match(/\b(i am|i'm|i’m)\s+(.+)/i);
+      if(m){
+        facts.push({subject: 'you', predicate: m[2].trim(), raw: clause});
+        return;
+      }
+    }
+
+    // "X is Y" pattern
+    if(/\bis\b/.test(lc)){
+      const m = clause.match(/([A-Za-z0-9_ ]+?)\s+is\s+(.+)/i);
+      if(m){
+        facts.push({subject: m[1].trim(), predicate: m[2].trim(), raw: clause});
+        return;
+      }
+    }
+
+    // "X are Y" / "X lives in Y" / "born in"
+    if(/\bare\b/.test(lc) || /lives in|born in|was born/i.test(lc) || /\blikes\b|\blike\b/.test(lc)){
+      const m = clause.match(/([A-Za-z0-9_ ]+?)\s+(are|lives in|born in|was born|likes|like)\s+(.+)/i);
+      if(m){
+        facts.push({subject: m[1].trim(), predicate: `${m[2].trim()} ${m[3].trim()}`, raw: clause});
+        return;
+      }
+    }
+
+    // fallback: "X - Y" often used
+    if(/-/.test(clause)){
+      const parts = clause.split('-').map(s=>s.trim());
+      if(parts.length>=2){
+        facts.push({subject: parts[0], predicate: parts.slice(1).join(' - '), raw: clause});
+        return;
+      }
+    }
+  });
+
+  // Convert to structured memory objects with IDs and timestamps
+  const now = nowISO();
+  return facts.map(f => ({id: uid('fact'), subject: f.subject, predicate: f.predicate, raw: f.raw, when: now}));
+}
+
+/* ---------------------------
+  Save facts into memory (avoid exact duplicates)
+----------------------------*/
+function saveFacts(facts){
+  let added = 0;
+  facts.forEach(f => {
+    // avoid exact raw duplicates
+    const exists = memory.some(m => m.raw.toLowerCase() === f.raw.toLowerCase());
+    if(!exists){
+      memory.push(f);
+      added++;
+    }
+  });
+  if(added>0){ persist(); renderMemory(); }
+  return added;
+}
+
+/* ---------------------------
+  Basic retrieval: find facts by subject or keywords
+  - If the message asks a question ("where", "what", "who"), try to find facts that match targets
+  - If the message contains the subject string, return matching facts
+----------------------------*/
+function findRelevantFacts(query){
+  const q = query.toLowerCase();
+  // direct subject match
+  let matches = memory.filter(m => q.includes(m.subject.toLowerCase()));
+  if(matches.length) return matches;
+
+  // question words handling: e.g., "where does Ibrahim live?"
+  const tokens = q.split(/\s+/);
+  // try to match proper names in memory
+  for(const m of memory){
+    if(q.includes(m.predicate.toLowerCase()) || q.includes(m.subject.toLowerCase())) {
+      matches.push(m);
+    }
+  }
+
+  // keyword fuzzy: if user asks "where" and a fact contains "lives" or "in"
+  if(q.match(/\bwhere\b/)){
+    matches = memory.filter(m=>/lives|born|in|location|home|from/i.test(m.predicate));
+  }
+  if(q.match(/\bwho\b/)){
+    matches = memory.filter(m => /name|is|called|identity/i.test(m.predicate) || /name/i.test(m.subject));
+  }
+  if(q.match(/\bwhat\b/)){
+    // return general facts
+    matches = memory.slice(-5);
+  }
+
+  return matches;
+}
+
+/* ---------------------------
+  Bot reply generator (uses memory)
+----------------------------*/
+function generateReply(userText){
+  const lower = userText.toLowerCase().trim();
+
+  // 1) always extract facts from what user said (auto-learning)
+  const facts = extractFactsFromText(userText);
+  const newCount = saveFacts(facts);
+  // 2) if user asked for memory or view commands
+  if(lower.includes('what do you remember') || lower.includes('what do you know')){
+    if(memory.length===0) return "I don't remember anything yet — teach me by saying facts (e.g., 'My name is Ibrahim' or 'I live in Lagos').";
+    return "Here are some things I remember:\n" + memory.slice(-8).map(m=>`• ${m.subject} → ${m.predicate}`).join('\n');
+  }
+
+  // 3) if user asks to clear memory or forget
+  if(lower.includes('forget everything') || lower.includes('clear memory') || lower.includes('forget all')){
+    memory = [];
+    persist();
+    renderMemory();
+    return "Okay — I cleared my memory. I won't remember past facts anymore.";
+  }
+
+  // 4) Try to answer using memory (question detection)
+  const questionWords = /\b(where|who|what|when|how|why|which)\b/;
+  if(questionWords.test(lower)){
+    const relevant = findRelevantFacts(userText);
+    if(relevant && relevant.length>0){
+      // build reply from matched facts
+      const lines = relevant.map(r => {
+        // personalized phrasing
+        if(r.subject.toLowerCase() === 'you') return `You said: ${r.predicate}.`;
+        return `${r.subject} ${r.predicate.includes('is') || r.predicate.startsWith('is') ? '' : '→'} ${r.predicate}`;
+      });
+      return lines.join('\n');
+    } else {
+      // fallback friendly answer
+      return "I couldn't find a direct memory for that. I saved what you said in case it helps later.";
+    }
+  }
+
+  // 5) small-talk, greetings
+  if(lower.match(/\bhello\b|\bhi\b|\bhey\b/)){
+    return "Hey there 👋! I'm CYBERBOY BOT Jr — I learn automatically from facts you state. Try telling me something like 'I like football' or 'My name is ...'.";
+  }
+  if(lower.match(/\bhow are you\b/)){
+    return "Charged and learning ⚡ — thanks for asking!";
+  }
+  if(lower.match(/\bwho made you\b/)){
+    return "I was created by CYBERBOY⚡ — local memory only, no cloud.";
+  }
+
+  // 6) If user states a simple fact (we already saved it) acknowledge
+  if(facts.length>0){
+    return (newCount > 0) ? `Got it — I stored that fact (${newCount} new).` : `I already had something similar; I kept what was new.`;
+  }
+
+  // 7) If the message mentions a subject in memory, show relevant facts
+  const rel = findRelevantFacts(userText);
+  if(rel && rel.length>0){
+    return rel.map(r => `${r.subject} → ${r.predicate}`).join('\n');
+  }
+
+  // 8) fallback
+  return "Nice — I heard you. I saved what looked like a fact (if any). Ask me 'what do you remember' to see stored facts.";
+}
+
+/* ---------------------------
+  Text-to-Speech (TTS)
+----------------------------*/
+function speak(text){
+  if(!settings.tts) return;
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  // choose a voice if available (prefer a default)
+  const voices = speechSynthesis.getVoices();
+  if(voices && voices.length){
+    // try to pick a voice with "en" in it
+    const v = voices.find(v=>/en/.test(v.lang)) || voices[0];
+    utter.voice = v;
+  }
+  speechSynthesis.cancel(); // stop previous
+  speechSynthesis.speak(utter);
+}
+
+/* ---------------------------
+  Main send flow (shows typing -> reply -> speak)
+----------------------------*/
+function sendFlow(text){
+  if(!text || !text.trim()) return;
+  addMessage('user', text);
+  showTyping(true);
+
+  // keep typing for perceptual delay
+  const typingDelay = 700 + Math.min(1200, text.length * 12);
+  setTimeout(()=>{
+    const reply = generateReply(text);
+    showTyping(false);
+    addMessage('bot', reply);
+    speak(reply);
+  }, typingDelay);
+}
+
+/* ---------------------------
+  Initialization & event bindings
+----------------------------*/
+document.getElementById('sendBtn').addEventListener('click', ()=> sendFlow(userInput.value.trim()) );
+userInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    const t = userInput.value.trim();
+    if(!t) return;
+    userInput.value = '';
+    sendFlow(t);
+  }
+});
+
+// mic (speech recognition)
+const micBtn = document.getElementById('micBtn');
+let recognition = null;
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => { addMessage('bot','🎤 Listening... (speak now)'); };
+  recognition.onresult = (ev) => {
+    const text = ev.results[0][0].transcript;
+    // set input and send
+    userInput.value = '';
+    sendFlow(text);
+  };
+  recognition.onerror = (ev) => {
+    addMessage('bot','Microphone error or permission denied.');
+  };
+} else {
+  micBtn.disabled = false; // will show fallback message
+}
+micBtn.addEventListener('click', ()=>{
+  if(recognition){
+    recognition.start();
+  } else {
+    // fallback hint
+    addMessage('bot','Voice input not supported in this browser.');
+  }
+});
+
+// TTS toggle
+const ttsToggle = document.getElementById('ttsToggle');
+ttsToggle.addEventListener('click', ()=>{
+  settings.tts = !settings.tts;
+  ttsToggle.textContent = '🔊 Speak: ' + (settings.tts ? 'ON' : 'OFF');
+  persist();
+});
+
+// export memory
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify(memory, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'cyberboy_memory.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// clear memory
+document.getElementById('clearMemBtn').addEventListener('click', ()=>{
+  if(!confirm('Clear all stored facts?')) return;
+  memory = []; persist(); renderMemory();
+  addMessage('bot','Memory cleared.');
+});
+
+// export conversation
+document.getElementById('exportConv').addEventListener('click', ()=>{
+  const data = JSON.stringify(conv, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'cyberboy_chat.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// clear conversation
+document.getElementById('clearConv').addEventListener('click', ()=>{
+  if(!confirm('Clear all chat history?')) return;
+  conv = []; persist(); renderChat();
+  addMessage('bot','Chat cleared.');
+});
+
+/* ---------------------------
+  Load initial state
+----------------------------*/
+(function init(){
+  // show stored settings
+  ttsToggle.textContent = '🔊 Speak: ' + (settings.tts ? 'ON' : 'OFF');
+
+  // render memory & conv
+  renderMemory();
+  renderChat();
+
+  // small greeting if first time
+  if(conv.length === 0){
+    addMessage('bot', "Hey — I'm CYBERBOY BOT Jr. I learn automatically from facts you say. Try telling me something like 'My name is Ibrahim' or ask 'Where do I live?' later. (Local only.)");
+  }
+})();
+
+/* ---------------------------
+  Helpers: addMessage wrapper to keep conv saved
+----------------------------*/
+function addMessage(who, text){
+  const t = text + ''; // ensure string
+  conv.push({who, text:t, ts:nowISO()});
+  persist();
+  renderChat();
+}
+
+/*  End of script */
+</script>
+</body>
+</html>

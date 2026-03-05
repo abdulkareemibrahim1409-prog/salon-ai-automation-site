@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERBOY BOT</title>
+    <style>
+        /* Basic Accenture-inspired Dark Theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+            margin-top: 20px;
+            background: #111;
+        }
+        #chatbox {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .msg { padding: 10px 15px; border-radius: 5px; max-width: 80%; line-height: 1.4; }
+        .user { align-self: flex-end; background: linear-gradient(45deg, #a855f7, #ec4899); color: white; }
+        .bot { align-self: flex-start; background: #222; border: 1px solid #444; }
+        
+        #input-area { display: flex; padding: 10px; border-top: 1px solid #333; gap: 10px; }
+        input { flex: 1; padding: 12px; border: none; background: #222; color: #fff; outline: none; }
+        button { padding: 10px 20px; background: #fff; color: #000; border: none; cursor: pointer; font-weight: bold; }
+        #typing { display: none; padding: 10px; font-size: 0.8rem; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h2>CYBERBOY BOT</h2>
+
+    <div id="chat-container">
+        <div id="chatbox"></div>
+        <div id="typing">Cyberboy is thinking...</div>
+        <div id="input-area">
+            <input type="text" id="userInput" placeholder="Ask about salon automation...">
+            <button id="sendBtn">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        /* ================= CONFIG ================= */
+        // Note: You need a backend running at http://localhost:3000 for this to talk to OpenAI
+        const API_BASE = "http://localhost:3000";
+        const OPENAI_MODEL = "gpt-4o-mini";
+
+        /* ================= STORAGE ================= */
+        const MEM_KEY = "cyber_mem_v3";
+        const CONV_KEY = "cyber_conv_v3";
+
+        let memory = JSON.parse(localStorage.getItem(MEM_KEY) || JSON.stringify({
+            profile: {}, facts: [], summary: "", goals: [], personality: "neutral"
+        }));
+
+        let conv = JSON.parse(localStorage.getItem(CONV_KEY) || "[]");
+
+        /* ================= DOM ================= */
+        const chatbox = document.getElementById('chatbox');
+        const userInput = document.getElementById('userInput');
+        const typingEl = document.getElementById('typing');
+        const sendBtn = document.getElementById('sendBtn');
+
+        /* ================= UTIL ================= */
+        function nowISO(){ return new Date().toISOString(); }
+        function uid(p='id'){ return p + '_' + Math.random().toString(36).slice(2,9); }
+        function persist(){ localStorage.setItem(MEM_KEY, JSON.stringify(memory)); localStorage.setItem(CONV_KEY, JSON.stringify(conv)); }
+        function escapeHtml(s){ return (''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+        /* ================= RENDER ================= */
+        function renderChat(){
+            chatbox.innerHTML='';
+            conv.forEach(m=>{
+                const el=document.createElement('div');
+                el.className='msg '+(m.who==='user'?'user':'bot');
+                el.innerHTML=`<div>${escapeHtml(m.text)}</div>`;
+                chatbox.appendChild(el);
+            });
+            chatbox.scrollTop=chatbox.scrollHeight;
+        }
+
+        /* ================= ADVANCED MEMORY LOGIC ================= */
+        function detectEmotion(text){
+            const t=text.toLowerCase();
+            if(/sad|tired|depressed|upset/.test(t)) return "sad";
+            if(/happy|excited|great|awesome/.test(t)) return "happy";
+            return "neutral";
+        }
+
+        function learnFromText(text){
+            let m=text.match(/\bmy name is (.+)/i);
+            if(m){ memory.profile.name=m[1]; }
+            persist();
+        }
+
+        /* ================= AI CALL (Requires Local Server) ================= */
+        async function callOpenAI(messages){
+            try{
+                const res=await fetch(API_BASE+"/api/chat",{
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({messages, model:OPENAI_MODEL})
+                });
+                const j=await res.json();
+                return j.output;
+            }catch(e){
+                console.error("Connection error:", e);
+                return null;
+            }
+        }
+
+        async function generateReply(userText){
+            learnFromText(userText);
+            
+            // This is a simplified version of your logic for testing
+            const messages = [{role: "user", content: userText}];
+            const aiReply = await callOpenAI(messages);
+
+            if(!aiReply){
+                return "I'm currently in 'Offline Learning Mode' because your local server (Port 3000) isn't running.";
+            }
+            return aiReply;
+        }
+
+        /* ================= FLOW ================= */
+        async function sendFlow(text){
+            if(!text.trim()) return;
+            conv.push({who:"user", text});
+            renderChat();
+            userInput.value="";
+            typingEl.style.display="block";
+
+            const reply = await generateReply(text);
+
+            typingEl.style.display="none";
+            conv.push({who:"bot", text: reply});
+            persist();
+            renderChat();
+        }
+
+        /* ================= EVENTS ================= */
+        sendBtn.onclick=()=>sendFlow(userInput.value);
+        userInput.addEventListener('keydown',e=>{
+            if(e.key==="Enter") sendFlow(userInput.value);
+        });
+
+        /* ================= INIT ================= */
+        if(conv.length===0){
+            conv.push({who:"bot", text:"I am CYBERBOY BOT — evolving intelligence activated."});
+        }
+        renderChat();
+    </script>
+</body>
+</html>

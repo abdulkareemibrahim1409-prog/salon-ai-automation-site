@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ABOUT CYBERBOY NETWORKING ACADEMY</title>
+    
+</head>
+<body>
+   <h1><b>CYBERBOY NETWORKING ACADEMY </b></h1>
+   
+   <img src="cyberboy.jpg" alt="error load8ng image " >
+       <p class="dark">
+       <b>The cyberboy networking academy is an online school which is meant for spreading knowledge about IT and IT related topics.
+   <br> We offer a variety of courses from web development couses, hacking couses, networking courses, and programming language courses. 
+   <br> Here is a break down of all the courses we offer at cyberboy networking academy.</p>
+   <img src="showcase.jpg" alt="error loading image" width="200">
+  <ol><h2><b>Web development </b></h2>
+  <li>frontend: introduction to html, css and java script. <br>course duration six month
+  </li>
+  <li>Backend:introduction to database, mysql, mongodb, python etc.<br>
+  course duration six month.</li>
+  <li>fullstack:combination of frontend and backend.<br>
+  course duration one year.</li>
+ <h2><<b>Cybersecurity</b></h2>
+  <li>Introduction to cybersecurity </li>
+  <li>Defensive security </li>
+  <li>Offensive security</li>
+  <li>Introduction to ethical hacking </li>
+  <li>Pentesting </li>
+  </ol>
+  <p><b>Now lets talk more about program logic </b></p>
+    <title>Programming Logic & Software Architecture</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:monospace}
+body{background:#0a0a0a;color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+#container{width:90%;max-width:900px;text-align:center;padding:30px;background:#111;border-radius:20px;box-shadow:0 0 20px #000}
+h1{font-size:1.8em;margin-bottom:15px;color:#6cf}
+section{margin:20px 0;padding:20px;border:1px solid #222;border-radius:10px;background:#151515}
+button{background:#6cf;border:none;padding:10px 20px;border-radius:8px;color:#000;font-weight:bold;cursor:pointer;margin-top:10px}
+button:hover{background:#9df}
+#lang{position:absolute;top:20px;right:20px;background:#222;color:#eee}
+pre{background:#000;padding:15px;border-radius:10px;overflow-x:auto;text-align:left}
+footer{margin-top:20px;font-size:0.8em;color:#666}
+.fade{animation:fade 0.8s ease-in-out}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<button id="lang">PT-BR</button>
+<div id="container" class="fade">
+<h1 id="title">Programming Logic</h1>
+<section id="intro">
+<p id="introText">Programming logic is the foundation of all software. It’s how we make computers think through instructions, conditions and loops.</p>
+</section>
+<section id="vars">
+<h2 id="varsTitle">Variables</h2>
+<p id="varsText">Variables store data to be used later. Example:</p>
+<pre>let name = "Alice";
+let age = 25;</pre>
+</section>
+<section id="conds">
+<h2 id="condsTitle">Conditions</h2>
+<p id="condsText">Conditions let the program make decisions.</p>
+<pre>if(age >= 18){
+ console.log("Adult");
+}else{
+ console.log("Minor");
+}</pre>
+</section>
+<section id="loops">
+<h2 id="loopsTitle">Loops</h2>
+<p id="loopsText">Loops repeat actions until a condition is met.</p>
+<pre>for(let i=1;i<=5;i++){
+ console.log("Step "+i);
+}</pre>
+</section>
+<section id="funcs">
+<h2 id="funcsTitle">Functions</h2>
+<p id="funcsText">Functions group logic to reuse easily.</p>
+<pre>function greet(n){
+ return "Hello "+n;
+}
+console.log(greet("Alice"));</pre>
+</section>
+<section id="arch">
+<h2 id="archTitle">Software Architecture</h2>
+<p id="archText">Architecture defines how parts of a system communicate.</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px">
+<div style="background:#1a1a1a;padding:10px;border-radius:8px">
+<strong id="frontTitle">Frontend</strong><br>
+<span id="frontText">User interface, what people see.</span>
+</div>
+<div style="background:#1a1a1a;padding:10px;border-radius:8px">
+<strong id="backTitle">Backend</strong><br>
+<span id="backText">Business logic, rules, processing.</span>
+</div>
+<div style="background:#1a1a1a;padding:10px;border-radius:8px">
+<strong id="dbTitle">Database</strong><br>
+<span id="dbText">Stores and retrieves data.</span>
+</div>
+</div>
+</section>
+<footer id="foot">Learn the logic. Build the structure. Think like a developer.</footer>
+</div>
+<script>
+const t={
+en:{
+title:"Programming Logic",
+intro:"Programming logic is the foundation of all software. It’s how we make computers think through instructions, conditions and loops.",
+varsTitle:"Variables",
+varsText:"Variables store data to be used later. Example:",
+condsTitle:"Conditions",
+condsText:"Conditions let the program make decisions.",
+loopsTitle:"Loops",
+loopsText:"Loops repeat actions until a condition is met.",
+funcsTitle:"Functions",
+funcsText:"Functions group logic to reuse easily.",
+archTitle:"Software Architecture",
+archText:"Architecture defines how parts of a system communicate.",
+frontTitle:"Frontend",
+frontText:"User interface, what people see.",
+backTitle:"Backend",
+backText:"Business logic, rules, processing.",
+dbTitle:"Database",
+dbText:"Stores and retrieves data.",
+foot:"Learn the logic. Build the structure. Think like a developer.",
+lang:"PT-BR"
+},
+pt:{
+title:"Lógica de Programação",
+intro:"A lógica de programação é a base de todo software. É como fazemos o computador pensar por meio de instruções, condições e repetições.",
+varsTitle:"Variáveis",
+varsText:"Variáveis guardam dados para uso posterior. Exemplo:",
+condsTitle:"Condições",
+condsText:"As condições permitem que o programa tome decisões.",
+loopsTitle:"Laços de Repetição",
+loopsText:"Os laços repetem ações até que uma condição seja satisfeita.",
+funcsTitle:"Funções",
+funcsText:"Funções agrupam lógica para fácil reutilização.",
+archTitle:"Arquitetura de Software",
+archText:"A arquitetura define como as partes de um sistema se comunicam.",
+frontTitle:"Frontend",
+frontText:"Interface do usuário, o que as pessoas veem.",
+backTitle:"Backend",
+backText:"Lógica de negócio, regras, processamento.",
+dbTitle:"Banco de Dados",
+dbText:"Armazena e recupera dados.",
+foot:"Aprenda a lógica. Construa a estrutura. Pense como um desenvolvedor.",
+lang:"EN"
+}
+}
+let lang="en"
+const e=id=>document.getElementById(id)
+const c=()=>{let d=t[lang];for(let k in d){if(e(k))e(k).innerText=d[k]}}
+e("lang").onclick=()=>{lang=lang==="en"?"pt":"en";c()}
+</script
+<p>
+<a href="courselist.html">click to view course list </a>
+</p>
+<p><b>If you have any quesions regarding anything concerniing our website you can ask thw chatbot  below </b></p>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0a0a1a;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    #chatbox {
+      width: 90%;
+      max-width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #00ffff;
+      border-radius: 10px;
+      overflow-y: auto;
+      padding: 10px;
+      box-shadow: 0 0 20px #00ffff33;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 80%;
+    }
+
+    .user {
+      background: #2563eb;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .bot {
+      background: #1e293b;
+      border: 1px solid #00ffff55;
+    }
+
+    #input-area {
+      margin-top: 10px;
+      display: flex;
+      gap: 5px;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+      background: #1e293b;
+      color: white;
+    }
+
+    button {
+      background: #00ffff;
+      color: black;
+      border: none;
+      border-radius: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #2563eb;
+      color: white;
+    }
+  </style>
+
+  <h1>CYBERBOY BOT</h1>
+
+  <div id="chatbox"></div>
+
+  <div id="input-area">
+    <input type="text" id="userInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    const chatbox = document.getElementById("chatbox");
+
+    function addMessage(text, sender) {
+      const messageDiv = document.createElement("div");
+      messageDiv.classList.add("message", sender);
+      messageDiv.textContent = text;
+      chatbox.appendChild(messageDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function sendMessage() {
+      const userInput = document.getElementById("userInput");
+      const message = userInput.value.trim();
+      if (message === "") return;
+
+      addMessage(message, "user");
+      userInput.value = "";
+
+      setTimeout(() => {
+        let msg = message.toLowerCase();
+        let reply;
+
+        if (msg.includes("hi")) {
+          reply = "Hey there 👋! I'M CYBERBOY BOT' Jr — Beta version!";
+        } 
+        else if (msg.includes("who made you")) {
+          reply = "I was made by CYBERBOY⚡, the creative chaos realm.";
+        } 
+        else if (msg.includes("how are you")) {
+          reply = "Feeling charged up and ready to vibe 😎!";
+        } 
+        else if (msg.includes("who is cyberboy")) {
+          reply = "Cyberboy is only the coolest hacker, coder and programmer in the world. Want me to tell you more about him?";
+        } 
+       else if (msg.includes("My name is oche ")) {
+          reply = "Ohh so you are that idiot master abdulkareem has been telling me about, you are not allowed to speak to me, i will have to ask you to leave ";
+        }         
+        else {
+          reply = "Haha I’m still learning! (i upgrade with every mesaage 🤖)";
+        }
+
+        addMessage(reply, "bot");
+      }, 700);
+    }
+  </script>
+</body>
+</html>
